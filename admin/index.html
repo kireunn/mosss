@@ -200,7 +200,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
       <summary style="cursor:pointer">Где взять ключ</summary>
       <ol>
         <li>Откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a> (под аккаунтом владельца сайта).</li>
-        <li>Repository access → Only select repositories → <b>mosss-site</b>.</li>
+        <li>Repository access → Only select repositories → <b id="repoName">mosss</b>.</li>
         <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
         <li>Generate token и вставьте его сюда.</li>
       </ol>
@@ -243,7 +243,9 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 'use strict';
 
 // ---------- настройки ----------
-const OWNER = 'kireunn', REPO = 'mosss-site', BRANCH = 'main', DATA = 'data/site.js';
+// репозиторий берётся из адреса (владелец.github.io/репозиторий/admin/), иначе — по умолчанию
+const GHP = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname), SEG = location.pathname.split('/').filter(Boolean)[0];
+const OWNER = GHP ? GHP[1] : 'kireunn', REPO = GHP && SEG && SEG !== 'admin' ? SEG : 'mosss', BRANCH = 'main', DATA = 'data/site.js';
 const API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
 const SIZE_ALL = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Стандарт'];
 const LINKS = [['new', 'Новинки'], ['best', 'Бестселлеры'], ['sale', 'Акции'], ['soon', 'Скоро в наличии'], ['w', 'Женщинам'], ['m', 'Мужчинам'], ['loyalty', 'Клуб'], ['delivery', 'Доставка и оплата'], ['about', 'О бренде'], ['contacts', 'Контакты']];
@@ -744,6 +746,7 @@ $('#publishBtn').addEventListener('click', async () => {
 });
 
 // ---------- старт ----------
+try { $('#repoName').textContent = REPO; } catch (e) {}
 // тестовый режим: только на localhost, ?dev=1 — без GitHub, публикация не отправляется
 const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]dev=1/.test(location.search);
 if (DEV) {
